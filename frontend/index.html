@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Date Wingman</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="bg-black text-white h-screen flex flex-col overflow-hidden" style="font-family:'Inter',sans-serif;">
+
+    <!-- ========== SCENARIO SELECT SCREEN ========== -->
+    <div id="screen-select" class="screen active">
+        <h1 class="ar-header" style="opacity:1;">Wingman</h1>
+        <p class="text-white/50 text-sm mt-16 text-center">Practice your date conversations with an AI partner</p>
+
+        <div class="scenario-cards">
+            <button class="scenario-card demo" onclick="startScenario('demo')">
+                <span class="text-3xl mb-2">🎭</span>
+                <span class="font-semibold text-lg">Full Demo</span>
+                <span class="text-white/50 text-xs mt-1">Emotional journey date.<br/>Showcases the full range.</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== CALL SCREEN ========== -->
+    <div id="screen-call" class="screen">
+        <div class="relative w-full h-full">
+
+            <!-- Persona video (full-screen background) -->
+            <video id="persona-video" autoplay playsinline class="persona-video"></video>
+
+            <!-- Scenario badge (top-left) -->
+            <div id="scenario-badge" class="scenario-badge">
+                <span id="scenario-emoji">🎭</span>
+                <span id="scenario-name">Barney</span>
+            </div>
+
+            <!-- Emotion indicator (top-left, below scenario) -->
+            <div id="emotion-badge" class="ar-emotion neutral">
+                <div id="emotion-dot" class="w-2 h-2 rounded-full bg-gray-400"></div>
+                <span id="emotion-label">NEUTRAL</span>
+            </div>
+
+            <!-- Nudge overlay (right side, slides in) -->
+            <div id="nudge-container" class="ar-overlay">
+                <div class="nudge-overlay-header">
+                    <span class="text-xs font-bold tracking-widest uppercase text-white/60">Wingman</span>
+                </div>
+                <div id="nudge-content"></div>
+            </div>
+
+            <!-- Transcript bar (above status pill) -->
+            <div id="transcript-bar" class="ar-transcript">
+                <span id="transcript-text"></span>
+            </div>
+
+            <!-- Demo: Kishan's spoken line (above controls, below transcript) -->
+            <div id="demo-prompt" class="demo-prompt hidden">
+                <span class="demo-prompt-label">KISHAN</span>
+                <span id="demo-prompt-text"></span>
+            </div>
+
+            <!-- Bottom controls -->
+            <div class="call-controls">
+                <div id="status-indicator" class="ar-status-indicator">
+                    <div id="mic-active-dot" class="w-2.5 h-2.5 bg-yellow-500 rounded-full animate-pulse"></div>
+                    <span id="status-text">Connecting…</span>
+                </div>
+                <button id="btn-mic-toggle" class="btn-mic hidden" onclick="toggleMic()">
+                    <span id="mic-toggle-icon">⏸</span>
+                </button>
+                <button id="btn-end" class="btn-end" onclick="endSession()">
+                    End Session
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module" src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+/* ============================================================
+   Date Wingman — AR Heads-Up Display
+   Video-call layout with frosted-glass overlays
+   ============================================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ============================================================
+   SCREENS (select / call)
+   ============================================================ */
+.screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+.screen.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.ar-header {
+    margin-top: 4vh;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 2rem;
+    font-weight: 700;
+    z-index: 10;
+    text-align: center;
+}
+
+/* ============================================================
+   SCENARIO SELECTION CARDS
+   ============================================================ */
+.scenario-cards {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 0 1rem;
+}
+
+.scenario-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 220px;
+    padding: 2rem 1.5rem;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #fff;
+    text-align: center;
+}
+
+.scenario-card:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.25);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+.scenario-card.happy:hover {
+    border-color: rgba(52, 211, 153, 0.4);
+    box-shadow: 0 8px 30px rgba(52, 211, 153, 0.1);
+}
+
+.scenario-card.sad:hover {
+    border-color: rgba(96, 165, 250, 0.4);
+    box-shadow: 0 8px 30px rgba(96, 165, 250, 0.1);
+}
+
+.scenario-card.demo {
+    border-color: rgba(168, 85, 247, 0.2);
+}
+
+.scenario-card.demo:hover {
+    border-color: rgba(168, 85, 247, 0.5);
+    box-shadow: 0 8px 30px rgba(168, 85, 247, 0.15);
+}
+
+/* ============================================================
+   PERSONA VIDEO (full-screen background)
+   ============================================================ */
+.persona-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    background: #111;
+}
+
+/* ============================================================
+   SCENARIO BADGE (top-left)
+   ============================================================ */
+.scenario-badge {
+    position: fixed;
+    top: 2vh;
+    left: 2vw;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 8px 16px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    z-index: 90;
+}
+
+/* ============================================================
+   EMOTION BADGE (top-left, below scenario)
+   ============================================================ */
+.ar-emotion {
+    position: fixed;
+    top: calc(2vh + 3rem);
+    left: 2vw;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    padding: 6px 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+    z-index: 80;
+    transition: all 0.4s ease;
+}
+
+.ar-emotion.positive {
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.3);
+}
+.ar-emotion.positive #emotion-dot { background: #34d399; }
+
+.ar-emotion.negative {
+    color: #ff4d6a;
+    border-color: rgba(255, 77, 106, 0.3);
+}
+.ar-emotion.negative #emotion-dot { background: #ff4d6a; }
+
+.ar-emotion.neutral {
+    color: rgba(255, 255, 255, 0.4);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+.ar-emotion.neutral #emotion-dot { background: rgba(255, 255, 255, 0.3); }
+
+/* ============================================================
+   IOS GLASS NUDGE BUBBLES - Top Right, Stack from bottom up
+   ============================================================ */
+.ar-overlay {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 380px;
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 100px);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: 12px;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.ar-overlay.active {
+    pointer-events: auto;
+}
+
+.nudge-overlay-header {
+    display: none;
+}
+
+/* ---- iOS Glass Bubble ---- */
+.nudge-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(25px) saturate(200%);
+    -webkit-backdrop-filter: blur(25px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 28px;
+    padding: 14px 18px;
+    box-shadow: 
+        0 4px 24px rgba(0, 0, 0, 0.25),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -0.5px 0 rgba(0, 0, 0, 0.1);
+    transform-origin: center bottom;
+    will-change: transform, opacity;
+    flex-shrink: 0;
+    opacity: 0;
+    transform: translateY(80px) scale(0.92);
+    animation: bubbleEnter 0.4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+/* Category-specific vibrant tints like iOS Focus widget */
+.nudge-card.warning {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 59, 48, 0.15) 0%,
+        rgba(255, 59, 48, 0.08) 100%
+    );
+    border-color: rgba(255, 59, 48, 0.25);
+}
+
+.nudge-card.tip {
+    background: linear-gradient(
+        180deg,
+        rgba(10, 132, 255, 0.15) 0%,
+        rgba(10, 132, 255, 0.08) 100%
+    );
+    border-color: rgba(10, 132, 255, 0.25);
+}
+
+.nudge-card.boost {
+    background: linear-gradient(
+        180deg,
+        rgba(48, 209, 88, 0.15) 0%,
+        rgba(48, 209, 88, 0.08) 100%
+    );
+    border-color: rgba(48, 209, 88, 0.25);
+}
+
+.nudge-card.insight {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 204, 0, 0.15) 0%,
+        rgba(255, 204, 0, 0.08) 100%
+    );
+    border-color: rgba(255, 204, 0, 0.25);
+}
+
+/* Category-specific vibrant tints like iOS Focus widget */
+.nudge-card.warning {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 59, 48, 0.25) 0%,
+        rgba(255, 59, 48, 0.15) 100%
+    );
+    border-color: rgba(255, 59, 48, 0.35);
+}
+
+.nudge-card.tip {
+    background: linear-gradient(
+        180deg,
+        rgba(10, 132, 255, 0.25) 0%,
+        rgba(10, 132, 255, 0.15) 100%
+    );
+    border-color: rgba(10, 132, 255, 0.35);
+}
+
+.nudge-card.boost {
+    background: linear-gradient(
+        180deg,
+        rgba(48, 209, 88, 0.25) 0%,
+        rgba(48, 209, 88, 0.15) 100%
+    );
+    border-color: rgba(48, 209, 88, 0.35);
+}
+
+.nudge-card.insight {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 204, 0, 0.25) 0%,
+        rgba(255, 204, 0, 0.15) 100%
+    );
+    border-color: rgba(255, 204, 0, 0.35);
+}
+
+/* ---- Entry animation: Rise from below ---- */
+@keyframes bubbleEnter {
+    from {
+        opacity: 0;
+        transform: translateY(80px) scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ---- Exit animation: Swipe up ---- */
+@keyframes bubbleExit {
+    to {
+        opacity: 0;
+        transform: translateY(-60px) scale(0.95);
+    }
+}
+
+.nudge-card.exiting {
+    animation: bubbleExit 0.35s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+/* ---- Layout ---- */
+.nudge-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.nudge-icon {
+    font-size: 14px;
+    line-height: 1;
+}
+
+.nudge-category {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.nudge-card.warning .nudge-category { color: #ff453a; }
+.nudge-card.tip .nudge-category { color: #0a84ff; }
+.nudge-card.boost .nudge-category { color: #30d158; }
+.nudge-card.insight .nudge-category { color: #ffcc00; }
+
+.nudge-message {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.6),
+        0 2px 8px rgba(0, 0, 0, 0.4),
+        0 0 1px rgba(0, 0, 0, 0.8);
+}
+
+.nudge-confidence {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.confidence-bar-bg {
+    flex: 1;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.confidence-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+}
+
+.nudge-card.warning .confidence-bar-fill { background: #ff453a; }
+.nudge-card.tip .confidence-bar-fill { background: #0a84ff; }
+.nudge-card.boost .confidence-bar-fill { background: #30d158; }
+.nudge-card.insight .confidence-bar-fill { background: #ffcc00; }
+
+.confidence-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+}
+
+/* ============================================================
+   TRANSCRIPT (above controls)
+   ============================================================ */
+.ar-transcript {
+    position: fixed;
+    bottom: calc(3vh + 4.5rem);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 600px;
+    width: calc(100% - 40px);
+    text-align: center;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.5;
+    z-index: 80;
+    transition: color 0.3s ease;
+    max-height: 2.6em;
+    overflow: hidden;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.ar-transcript.active {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* ============================================================
+   CALL CONTROLS (bottom center)
+   ============================================================ */
+.call-controls {
+    position: fixed;
+    bottom: 2.5vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    z-index: 90;
+}
+
+.ar-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 0.6rem 1.1rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #E0E7FF;
+    font-size: 0.8rem;
+    font-weight: 500;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    white-space: nowrap;
+}
+
+.btn-end {
+    padding: 0.6rem 1.2rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 77, 106, 0.3);
+    background: rgba(255, 77, 106, 0.12);
+    color: #ff6b84;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+.btn-end:hover {
+    background: rgba(255, 77, 106, 0.25);
+    border-color: rgba(255, 77, 106, 0.5);
+}
+
+/* btn-next removed — demo auto-advances via VAD */
+
+/* ============================================================
+   MIC TOGGLE BUTTON (pause / resume VAD)
+   ============================================================ */
+.btn-mic {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.btn-mic:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.btn-mic.mic-paused {
+    border-color: rgba(255, 77, 106, 0.4);
+    background: rgba(255, 77, 106, 0.15);
+    color: #ff6b84;
+}
+
+/* ============================================================
+   DEMO: User response prompt (bottom, above controls)
+   ============================================================ */
+.demo-prompt {
+    position: fixed;
+    bottom: calc(3vh + 7.5rem);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 600px;
+    width: calc(100% - 40px);
+    text-align: center;
+    z-index: 85;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    animation: fadeInUp 0.3s ease forwards;
+}
+
+.demo-prompt-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(192, 132, 252, 0.7);
+}
+
+.demo-prompt #demo-prompt-text {
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.65);
+    font-style: italic;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    max-height: 3.2em;
+    overflow: hidden;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 480px) {
+    .ar-overlay {
+        top: 10px;
+        right: 10px;
+        left: auto;
+        width: calc(100% - 20px);
+        max-width: none;
+    }
+    .scenario-cards {
+        flex-direction: column;
+        align-items: center;
+    }
+    .call-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
